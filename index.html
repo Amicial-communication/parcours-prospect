@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit Prospection Téléphonique — SAD Associatif</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-50: #E6F1FB; --blue-100: #B5D4F4; --blue-600: #185FA5; --blue-800: #0C447C; --blue-900: #042C53;
+    --teal-50: #E1F5EE; --teal-600: #0F6E56; --teal-800: #085041;
+    --amber-50: #FAEEDA; --amber-600: #BA7517; --amber-800: #633806;
+    --purple-50: #EEEDFE; --purple-600: #534AB7; --purple-800: #3C3489;
+    --red-50: #FCEBEB; --red-600: #A32D2D; --red-800: #791F1F;
+    --green-50: #EAF3DE; --green-600: #3B6D11; --green-800: #27500A;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780; --gray-600: #5F5E5A; --gray-900: #2C2C2A;
+    --bg: #FAFAF8;
+    --bg2: #F1EFE8;
+    --surface: #FFFFFF;
+    --border: rgba(44,44,42,0.12);
+    --border-med: rgba(44,44,42,0.22);
+    --text: #1a1a18;
+    --text-sec: #5F5E5A;
+    --text-ter: #888780;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--gray-900);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(24,95,165,0.18);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(15,110,86,0.12);
+  }
+  .header-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+  .header-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 10px; }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 2rem; font-weight: 400; line-height: 1.2; margin-bottom: 10px; }
+  .header h1 span { color: #64a8e8; }
+  .header-sub { font-size: 13px; color: var(--gray-400); }
+  .header-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1.2rem; }
+  .header-pill { font-size: 11px; padding: 4px 10px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); }
+
+  /* MAIN LAYOUT */
+  .layout { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - 140px); max-width: 980px; margin: 0 auto; }
+
+  /* NAV */
+  nav {
+    padding: 1.5rem 0 1.5rem 1.5rem;
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .nav-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-ter); padding: 0 12px; margin-bottom: 6px; margin-top: 1rem; }
+  .nav-label:first-child { margin-top: 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-sec);
+    transition: all .15s;
+    margin-bottom: 2px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--bg2); color: var(--text); }
+  .nav-item.active { background: var(--blue-50); color: var(--blue-800); font-weight: 500; }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* CONTENT */
+  .content { padding: 2rem 2rem 4rem; }
+  .panel { display: none; animation: fadeIn .2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; font-weight: 400; margin-bottom: 4px; }
+  .panel-sub { font-size: 13px; color: var(--text-sec); margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 100px; margin-bottom: 10px; }
+  .badge-blue { background: var(--blue-50); color: var(--blue-800); }
+  .badge-teal { background: var(--teal-50); color: var(--teal-800); }
+  .badge-amber { background: var(--amber-50); color: var(--amber-800); }
+  .badge-purple { background: var(--purple-50); color: var(--purple-800); }
+  .badge-red { background: var(--red-50); color: var(--red-800); }
+  .badge-green { background: var(--green-50); color: var(--green-800); }
+
+  /* SCRIPT BLOCKS */
+  .script-block {
+    background: var(--bg);
+    border-left: 2.5px solid var(--blue-600);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .script-block.teal { border-left-color: var(--teal-600); }
+  .script-block.amber { border-left-color: var(--amber-600); }
+  .script-block.purple { border-left-color: var(--purple-600); }
+  .script-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-600); margin-bottom: 5px; }
+  .script-block.teal .script-label { color: var(--teal-600); }
+  .script-block.amber .script-label { color: var(--amber-600); }
+  .script-block.purple .script-label { color: var(--purple-600); }
+  .script-note { font-size: 11px; color: var(--text-ter); margin-top: 8px; }
+  .script-note strong { color: var(--text-sec); }
+
+  /* FUNNEL STEPS */
+  .funnel-step {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    background: var(--surface);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .funnel-step:hover { border-color: var(--border-med); box-shadow: var(--shadow); }
+  .funnel-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .funnel-label { font-size: 13px; font-weight: 500; }
+  .funnel-sub { font-size: 12px; color: var(--text-sec); margin-top: 2px; line-height: 1.5; }
+
+  /* OBJECTIONS */
+  .objection {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .objection-q {
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background .12s;
+  }
+  .objection-q:hover { background: var(--bg); }
+  .objection-q .arrow { font-size: 10px; color: var(--text-ter); transition: transform .2s; }
+  .objection.open .objection-q .arrow { transform: rotate(90deg); }
+  .objection-a {
+    display: none;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-sec);
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .objection.open .objection-a { display: block; }
+
+  /* CHECKLIST */
+  .checklist-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checkbox {
+    width: 17px; height: 17px;
+    border: 1.5px solid var(--border-med);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+    background: var(--surface);
+  }
+  .checkbox.checked { background: var(--blue-600); border-color: var(--blue-600); }
+  .checkbox.checked::after {
+    content: '';
+    display: block; width: 8px; height: 5px;
+    border-left: 1.5px solid #fff;
+    border-bottom: 1.5px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+  .checklist-text { font-size: 13px; color: var(--text); line-height: 1.5; flex: 1; transition: color .15s; }
+  .checklist-text.done { color: var(--text-ter); text-decoration: line-through; }
+  .checklist-note { font-size: 11px; color: var(--text-ter); margin-top: 2px; }
+
+  .progress-bar { height: 4px; background: var(--bg2); border-radius: 2px; overflow: hidden; margin-bottom: 1rem; }
+  .progress-fill { height: 100%; background: var(--blue-600); border-radius: 2px; transition: width .3s ease; }
+  .progress-label { font-size: 12px; color: var(--text-sec); margin-bottom: 6px; display: flex; justify-content: space-between; }
+
+  /* METRICS */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .metric { background: var(--bg2); border-radius: var(--radius); padding: 14px; }
+  .metric-label { font-size: 11px; color: var(--text-sec); margin-bottom: 4px; line-height: 1.4; }
+  .metric-val { font-size: 24px; font-weight: 500; color: var(--text); }
+
+  /* CHIPS */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 11px; padding: 4px 10px; border-radius: 100px; border: 1px solid var(--border-med); color: var(--text-sec); }
+
+  /* RESET BTN */
+  .reset-btn {
+    font-size: 12px; color: var(--text-sec);
+    background: none; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 4px 10px;
+    cursor: pointer;
+  }
+  .reset-btn:hover { border-color: var(--border-med); }
+
+  /* PRINT */
+  @media print {
+    nav { display: none; }
+    .layout { display: block; }
+    .panel { display: block !important; page-break-before: always; }
+    .panel:first-child { page-break-before: avoid; }
+    .header::before, .header::after { display: none; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 640px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem; display: flex; gap: 6px; flex-wrap: wrap; overflow: visible; }
+    .nav-label { display: none; }
+    .nav-item { width: auto; padding: 6px 10px; }
+    .content { padding: 1.5rem 1rem 3rem; }
+    .metrics-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-eyebrow">Service d'aide et de soins à domicile · SAD Associatif</div>
+    <h1>Kit prospection <span>téléphonique</span></h1>
+    <div class="header-sub">Agents d'accueil &amp; Coordinatrices de parcours · Canaux : appels entrants &amp; prescripteurs</div>
+    <div class="header-pills">
+      <span class="header-pill">Rappel sous 2h</span>
+      <span class="header-pill">Visite sous 48h</span>
+      <span class="header-pill">Démarrage sous 5 jours</span>
+      <span class="header-pill">Interlocuteur unique</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav>
+    <div class="nav-label">Vue globale</div>
+    <button class="nav-item active" onclick="show('flow')">
+      <span class="nav-dot" style="background:#2C2C2A"></span> Vue d'ensemble
+    </button>
+    <div class="nav-label">Scripts</div>
+    <button class="nav-item" onclick="show('accueil')">
+      <span class="nav-dot" style="background:#185FA5"></span> Agent d'accueil
+    </button>
+    <button class="nav-item" onclick="show('coord')">
+      <span class="nav-dot" style="background:#0F6E56"></span> Coordinatrice
+    </button>
+    <div class="nav-label">Outils</div>
+    <button class="nav-item" onclick="show('objections')">
+      <span class="nav-dot" style="background:#BA7517"></span> Objections
+    </button>
+    <button class="nav-item" onclick="show('checklist')">
+      <span class="nav-dot" style="background:#534AB7"></span> Checklist métier
+    </button>
+    <button class="nav-item" onclick="show('suivi')">
+      <span class="nav-dot" style="background:#A32D2D"></span> Suivi &amp; KPIs
+    </button>
+  </nav>
+
+  <div class="content">
+
+    <!-- VUE D'ENSEMBLE -->
+    <div id="panel-flow" class="panel active">
+      <div class="panel-title">Parcours prospect entrant</div>
+      <div class="panel-sub">De l'appel initial à la mise en place du service · SAD associatif</div>
+
+      <div class="funnel-step" onclick="show('accueil')" style="cursor:pointer">
+        <div class="funnel-dot" style="background:#185FA5"></div>
+        <div style="flex:1">
+          <div class="funnel-label">Étape 1 — Primo-contact (agent d'accueil)</div>
+          <div class="funnel-sub">Décrocher · Qualifier · Réassurer · Transmettre à chaud — <em>voir Script accueil →</em></div>
+        </div>
+      </div>
+      <div class="funnel-step" onclick="show('coord')" style="cursor:pointer">
+        <div class="funnel-dot" style="background:#0F6E56"></div>
+        <div style="flex:1">
+          <div class="funnel-label">Étape 2 — Entretien de découverte (coordinatrice)</div>
+          <div class="funnel-sub">Écouter · Évaluer les besoins · Proposer · Engager sur une date — <em>voir Script coordinatrice →</em></div>
+        </div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-dot" style="background:#BA7517"></div>
+        <div>
+          <div class="funnel-label">Étape 3 — Visite à domicile / évaluation</div>
+          <div class="funnel-sub">J+2 maximum · Grille d'évaluation dans le logiciel métier · Devis personnalisé</div>
+        </div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-dot" style="background:#A32D2D"></div>
+        <div>
+          <div class="funnel-label">Étape 4 — Contractualisation &amp; démarrage</div>
+          <div class="funnel-sub">Dossier APA/PCH · Contrat signé · Planification J1 dans logiciel SAD</div>
+        </div>
+      </div>
+      <div class="funnel-step" onclick="show('suivi')" style="cursor:pointer">
+        <div class="funnel-dot" style="background:#534AB7"></div>
+        <div style="flex:1">
+          <div class="funnel-label">Étape 5 — Relance &amp; fidélisation</div>
+          <div class="funnel-sub">Protocole J+2 / J+7 / J+30 · Suivi prescripteurs — <em>voir KPIs →</em></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-title">Notre avantage clé : la réactivité — à communiquer dès le premier appel</div>
+        <div class="chips">
+          <span class="chip">Rappel coordinatrice sous 2h</span>
+          <span class="chip">Visite à domicile sous 48h</span>
+          <span class="chip">Démarrage possible sous 5 jours</span>
+          <span class="chip">Interlocuteur unique : la coordinatrice</span>
+          <span class="chip">Visite d'évaluation gratuite</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Notre différence associative — à valoriser systématiquement</div>
+        <div class="chips">
+          <span class="chip">But non lucratif</span>
+          <span class="chip">Ancrage territorial</span>
+          <span class="chip">Salariés formés et encadrés</span>
+          <span class="chip">Agréé Qualicap / Qualisap</span>
+          <span class="chip">Partenaires CLIC, MDPH, hôpitaux</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCRIPT ACCUEIL -->
+    <div id="panel-accueil" class="panel">
+      <div class="panel-title">Script agent d'accueil</div>
+      <div class="panel-sub">Appel entrant · Durée cible : 4 à 7 minutes · Objectif : qualifier et transmettre à chaud</div>
+
+      <div class="card">
+        <span class="badge badge-blue">Phase 1 · Décrocher &amp; accueillir</span>
+        <div class="script-block">
+          <div class="script-label">À dire mot pour mot</div>
+          "Bonjour, vous êtes bien à [Nom de l'association], je suis [Prénom]. Comment puis-je vous aider ?"
+        </div>
+        <div class="script-note">→ Décrocher avant la 3e sonnerie. Sourire (ça s'entend). Stylo et fiche prospect prêts dans le logiciel.</div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-blue">Phase 2 · Identifier l'appelant</span>
+        <div class="script-block">
+          <div class="script-label">Question ouverte</div>
+          "Pouvez-vous me dire pour qui vous appelez ? C'est pour vous-même, un proche, ou vous êtes un professionnel de santé ?"
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <span class="badge badge-blue">Futur bénéficiaire</span>
+          <span class="badge badge-teal">Famille aidante</span>
+          <span class="badge badge-purple">Prescripteur (médecin, AS, CLIC, hôpital…)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-blue">Phase 3 · Qualifier en 3 questions</span>
+        <div class="script-block">
+          <div class="script-label">Question 1 · Besoin</div>
+          "Quels types d'aide vous semblent nécessaires en ce moment ? (Toilette, repas, ménage, accompagnement, nursing…)"
+        </div>
+        <div class="script-block">
+          <div class="script-label">Question 2 · Urgence</div>
+          "Pour quand auriez-vous besoin de la mise en place du service ?"
+        </div>
+        <div class="script-block">
+          <div class="script-label">Question 3 · Financement</div>
+          "Avez-vous déjà un dossier APA ou PCH en cours ? Sinon, on peut vous accompagner pour les démarches aussi."
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-teal">Phase 4 · Réassurer et valoriser (30 secondes)</span>
+        <div class="script-block teal">
+          <div class="script-label">Pitch de réassurance</div>
+          "Nous sommes une association à but non lucratif, présente depuis [X] ans sur le territoire. Notre priorité, c'est votre proche — pas notre rentabilité. Une coordinatrice dédiée va vous rappeler dans les 2 heures pour faire le point sur la situation et vous proposer une visite gratuite à domicile, sans engagement."
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-amber">Phase 5 · Coordonnées &amp; transfert à chaud</span>
+        <div class="script-block amber">
+          <div class="script-label">Collecter avant de raccrocher</div>
+          Nom · Prénom · Numéro de rappel · Commune · Niveau d'urgence ressenti (faible / moyen / urgent)
+        </div>
+        <div class="script-block amber">
+          <div class="script-label">Clôture de l'appel</div>
+          "Je transmets votre dossier immédiatement à notre coordinatrice de parcours. Elle vous rappellera avant [H+2]. Si vous n'avez pas de nouvelles, n'hésitez pas à nous recontacter directement. Bonne journée !"
+        </div>
+        <div class="script-note">→ <strong>Dans les 5 minutes :</strong> Saisir la fiche prospect dans le logiciel SAD · Alerter la coordinatrice par messagerie interne · Indiquer le niveau d'urgence</div>
+      </div>
+    </div>
+
+    <!-- SCRIPT COORDINATRICE -->
+    <div id="panel-coord" class="panel">
+      <div class="panel-title">Script coordinatrice de parcours</div>
+      <div class="panel-sub">Entretien de découverte · Durée cible : 15 à 25 minutes · Objectif : comprendre, proposer, obtenir une date de visite</div>
+
+      <div class="card">
+        <span class="badge badge-teal">Phase 1 · Ouverture (2 min)</span>
+        <div class="script-block teal">
+          <div class="script-label">Se présenter et poser le cadre</div>
+          "Bonjour [Prénom], je suis [Prénom], coordinatrice de parcours à [Association]. Mon collègue m'a transmis votre appel. Je voulais d'abord vous dire que vous avez bien fait d'appeler — on va regarder ensemble ce qu'on peut mettre en place rapidement. Vous avez quelques minutes ?"
+        </div>
+        <div class="script-note">→ Lire la fiche transmise par l'accueil AVANT de rappeler. Personnaliser l'ouverture avec les éléments collectés.</div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-teal">Phase 2 · Découverte des besoins (8 min)</span>
+        <div class="script-block teal">
+          <div class="script-label">Situation générale</div>
+          "Pouvez-vous me décrire la situation de [Prénom du bénéficiaire] au quotidien ? Qu'est-ce qui devient difficile à faire seul(e) ?"
+        </div>
+        <div class="script-block teal">
+          <div class="script-label">Entourage et aidants existants</div>
+          "Il y a de la famille ou des proches qui interviennent déjà ? À quelle fréquence ?"
+        </div>
+        <div class="script-block teal">
+          <div class="script-label">Déclencheur de l'appel</div>
+          "Qu'est-ce qui vous a amené à appeler aujourd'hui, précisément ? (Retour d'hospitalisation, chute, épuisement aidant, évolution de la maladie…)"
+        </div>
+        <div class="script-block teal">
+          <div class="script-label">Attentes prioritaires</div>
+          "Si on met en place une aide à domicile, qu'est-ce qui vous semblerait le plus important dans un premier temps ?"
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-teal">Phase 3 · Présentation de notre offre (5 min)</span>
+        <div class="script-block teal">
+          <div class="script-label">Pitch associatif différenciant</div>
+          "Chez nous, vous aurez toujours le même interlocuteur — moi — et on s'engage à vous proposer les mêmes auxiliaires de vie dans la durée. On n'est pas une franchise nationale, on est ancrés ici, on connaît les familles et les partenaires du territoire. Et concrètement, on peut organiser une première visite gratuite à votre domicile dès cette semaine pour évaluer les besoins sans engagement de votre part."
+        </div>
+        <div class="script-note">→ Ne pas lister toutes les prestations. Se concentrer sur les 2-3 besoins identifiés en phase 2. Le catalogue complet sera présenté lors de la visite.</div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-teal">Phase 4 · Financement &amp; levée de freins (5 min)</span>
+        <div class="script-block teal">
+          <div class="script-label">Aborder le coût proactivement</div>
+          "La question du financement, c'est souvent ce qui inquiète le plus. Selon la situation, on peut activer l'APA, la PCH, la mutuelle complémentaire, le CESU préfinancé, le crédit d'impôt… Dans beaucoup de cas, le reste à charge réel est inférieur à ce qu'on imagine. On fait le point complet lors de la visite."
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-purple">Phase 5 · Engagement sur une date (3 min)</span>
+        <div class="script-block purple">
+          <div class="script-label">Demande directe</div>
+          "Je vous propose qu'on organise cette visite à domicile cette semaine. Vous êtes plutôt disponible en matinée ou en après-midi ?"
+        </div>
+        <div class="script-block purple">
+          <div class="script-label">Si hésitation ou refus</div>
+          "Cette visite ne vous engage à rien — elle nous permet juste d'avoir une proposition sur-mesure pour vous. Et ça vous donnera une idée précise du coût réel avec les aides."
+        </div>
+        <div class="script-block" style="border-left-color:#534AB7">
+          <div class="script-label" style="color:#534AB7">Cas prescripteur — hôpital, CLIC, MDPH, médecin</div>
+          "Merci de nous avoir contactés. Pour les retours à domicile depuis l'hôpital, on a une procédure dédiée qui nous permet d'être opérationnels sous 48h. Vous pouvez nous envoyer la fiche de liaison par mail ou fax et je prends le relais directement avec la famille. Voici mes coordonnées directes."
+        </div>
+      </div>
+    </div>
+
+    <!-- OBJECTIONS -->
+    <div id="panel-objections" class="panel">
+      <div class="panel-title">Traitement des objections</div>
+      <div class="panel-sub">Cliquez sur une objection pour afficher la réponse recommandée</div>
+
+      <div class="card">
+        <span class="badge badge-amber">Objections tarifaires</span>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"C'est trop cher pour nous." <span class="arrow">▶</span></div>
+          <div class="objection-a">"Je comprends tout à fait. Avant de parler du coût affiché, peut-on regarder ensemble les aides auxquelles vous avez droit ? APA, mutuelle, crédit d'impôt de 50%… Dans de nombreux cas, le reste à charge réel est de 8 à 12€ de l'heure. Je vous propose qu'on fasse ce point précis lors de la visite gratuite — sans engagement de votre part."</div>
+        </div>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"J'ai vu moins cher ailleurs." <span class="arrow">▶</span></div>
+          <div class="objection-a">"C'est tout à fait normal de comparer, et c'est très sage. Ce qui compte, c'est le service rendu réellement. Nous, on vous garantit les mêmes intervenants dans la durée, un encadrement par une coordinatrice joignable, et un tarif conventionné ouvrant droit au crédit d'impôt. Un prestataire moins cher avec des remplaçants différents chaque semaine, ça peut coûter bien plus en termes de stress pour votre proche."</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-red">Objections sur la structure associative</span>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"Vous n'êtes qu'une association, pas des vrais professionnels." <span class="arrow">▶</span></div>
+          <div class="objection-a">"Notre statut associatif est justement une garantie supplémentaire : nous sommes agréés, certifiés [Qualisap/Qualicap…], et notre seul objectif c'est la qualité du service — pas les dividendes. Nos auxiliaires de vie sont salariés, formés, et encadrés par une équipe de coordinatrices. On travaille avec les mêmes hôpitaux et CLIC que les structures privées du territoire."</div>
+        </div>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"Je ne connais pas votre association." <span class="arrow">▶</span></div>
+          <div class="objection-a">"C'est l'occasion de nous découvrir ! On est présents depuis [X] ans sur [territoire]. On travaille avec [hôpital X, mairie Y, CLIC Z…]. Je peux vous donner des références de familles qui ont accepté de témoigner si vous souhaitez. Et notre visite à domicile est gratuite — c'est le meilleur moyen de se faire sa propre opinion sans pression."</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-purple">Objections sur la décision</span>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"Je dois en parler avec ma famille avant." <span class="arrow">▶</span></div>
+          <div class="objection-a">"Bien sûr, c'est une décision importante qui se prend ensemble. Pour que vous ayez tous les éléments lors de cette discussion familiale, pourquoi ne pas organiser la visite avec les membres de la famille présents ? Ça permettra à chacun de poser ses questions directement et d'avoir une vision claire. Quelle date vous conviendrait le mieux ?"</div>
+        </div>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"On va essayer encore un peu tout seuls." <span class="arrow">▶</span></div>
+          <div class="objection-a">"Je comprends cette volonté d'autonomie — c'est très humain et respectable. Ce que je vous propose, c'est qu'on reste en contact. Je vous rappelle dans deux semaines pour voir comment ça évolue. Et si la situation se complique entre-temps, vous pouvez m'appeler directement sur mon numéro. Je note votre numéro et je vous laisse le mien."</div>
+        </div>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"On a déjà appelé une autre structure." <span class="arrow">▶</span></div>
+          <div class="objection-a">"C'est très bien de comparer ! Ce qui nous distingue concrètement, c'est notre réactivité — rappel sous 2h, visite sous 48h — et notre ancrage local. La visite à domicile est gratuite et sans engagement : vous pourrez décider en ayant tous les éléments en main. Quand est-ce que l'autre structure vous reçoit ? On peut s'organiser avant ou après, selon votre convenance."</div>
+        </div>
+        <div class="objection" onclick="toggleObj(this)">
+          <div class="objection-q">"Ce n'est pas le bon moment." <span class="arrow">▶</span></div>
+          <div class="objection-a">"Je comprends. Il n'y a jamais vraiment de 'bon moment' pour ces décisions. Ce que je vous propose, c'est simplement de rester en lien. Est-ce que je peux vous rappeler dans [X semaines] ? Et si entre-temps la situation évolue, n'hésitez pas à m'appeler directement — je vous laisse mes coordonnées."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div id="panel-checklist" class="panel">
+      <div class="panel-title">Checklist métier</div>
+      <div class="panel-sub">Rattachée au logiciel SAD · À compléter pendant et après chaque appel prospect</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div id="prog-label" style="font-size:12px;color:var(--text-sec)">0 / 12 étapes complétées</div>
+        <button class="reset-btn" onclick="resetCL()">Réinitialiser</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+
+      <div class="card">
+        <span class="badge badge-blue">Agent d'accueil — pendant l'appel</span>
+        <div id="cl-accueil"></div>
+      </div>
+      <div class="card">
+        <span class="badge badge-teal">Coordinatrice — avant la visite</span>
+        <div id="cl-coord"></div>
+      </div>
+      <div class="card">
+        <span class="badge badge-purple">Logiciel SAD — actions post-appel</span>
+        <div id="cl-logiciel"></div>
+      </div>
+    </div>
+
+    <!-- SUIVI & KPIs -->
+    <div id="panel-suivi" class="panel">
+      <div class="panel-title">Suivi &amp; indicateurs clés</div>
+      <div class="panel-sub">Tableau de bord mensuel · Objectifs recommandés pour un SAD de taille moyenne</div>
+
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-label">Taux de conversion appel → visite</div><div class="metric-val">≥ 60%</div></div>
+        <div class="metric"><div class="metric-label">Taux de conversion visite → contrat</div><div class="metric-val">≥ 70%</div></div>
+        <div class="metric"><div class="metric-label">Délai moyen rappel coordinatrice</div><div class="metric-val">&lt; 2h</div></div>
+        <div class="metric"><div class="metric-label">Délai moyen visite à domicile</div><div class="metric-val">&lt; 48h</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Protocole de relance prospects</div>
+        <div class="funnel-step">
+          <div class="funnel-dot" style="background:#185FA5"></div>
+          <div>
+            <div class="funnel-label">J+2 — Premier rappel</div>
+            <div class="funnel-sub">"Vous avez eu le temps de réfléchir ? Des questions sont apparues ?" · Renouveler la proposition de visite</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot" style="background:#0F6E56"></div>
+          <div>
+            <div class="funnel-label">J+7 — Deuxième relance</div>
+            <div class="funnel-sub">"La situation a-t-elle évolué ?" · Proposer un RDV avec la directrice si blocage persistant</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot" style="background:#BA7517"></div>
+          <div>
+            <div class="funnel-label">J+30 — Relance froide</div>
+            <div class="funnel-sub">Email + appel · "On pense à vous" · Actualité / nouveau dispositif de financement / témoignage famille</div>
+          </div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-dot" style="background:#534AB7"></div>
+          <div>
+            <div class="funnel-label">Prescripteurs — Bilan mensuel</div>
+            <div class="funnel-sub">Récap des orientations reçues et des suites données · Renforcer la relation · Remettre le kit prescripteur</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Motifs de perte à tracker dans le logiciel SAD</div>
+        <div class="chips">
+          <span class="chip">Tarif trop élevé</span>
+          <span class="chip">Choix d'un concurrent</span>
+          <span class="chip">Situation résolue en famille</span>
+          <span class="chip">Entrée en EHPAD</span>
+          <span class="chip">Injoignable / pas de suite</span>
+          <span class="chip">Délai trop long</span>
+          <span class="chip">Zone non couverte</span>
+          <span class="chip">Décès</span>
+        </div>
+        <div class="script-note" style="margin-top:10px">→ Analyser ces motifs chaque mois en réunion d'équipe pour ajuster scripts et process.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kit prescripteur — à remettre lors des visites trimestrielles</div>
+        <div class="script-block" style="border-left-color:#534AB7">
+          <div class="script-label" style="color:#534AB7">Contenu recommandé</div>
+          Plaquette de présentation de l'association · Flyer "Retour à domicile en urgence — 48h chrono" · Carte de visite coordinatrice (format business card) · Procédure de fax/mail d'orientation · Statistiques de prise en charge (délais moyens, taux de satisfaction)
+        </div>
+        <div class="script-block" style="border-left-color:#534AB7">
+          <div class="script-label" style="color:#534AB7">Message de bilan trimestriel (à adapter)</div>
+          "Bonjour [Prénom], je me permets de vous contacter pour faire le point sur les orientations de ce trimestre. Vous nous avez adressé [X] patients — voici les suites données : [résumé]. Merci pour votre confiance. N'hésitez pas à m'appeler directement pour toute urgence."
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const clItems = {
+  accueil: [
+    { t: "Décroché avant la 3e sonnerie", n: "Logiciel SAD : ouvrir une fiche prospect vierge dès le décroché" },
+    { t: "Identifié l'appelant (bénéficiaire / famille / prescripteur)", n: "" },
+    { t: "Noté : nom, prénom, numéro de rappel, commune", n: "Saisir dans la fiche prospect en temps réel" },
+    { t: "Qualifié les 3 questions (besoin / urgence / financement)", n: "" },
+    { t: "Communiqué l'engagement de rappel sous 2h par la coordinatrice", n: "" },
+  ],
+  coord: [
+    { t: "Lu la fiche transmise par l'accueil avant de rappeler", n: "Logiciel SAD : vérifier les doublons prospect/bénéficiaire" },
+    { t: "Rappelé dans le délai promis (moins de 2h)", n: "Horodater l'appel dans le logiciel" },
+    { t: "Complété le recueil de besoins (4 questions phase 2)", n: "" },
+    { t: "Obtenu un engagement sur une date de visite à domicile", n: "Créer le RDV dans l'agenda partagé du logiciel" },
+  ],
+  logiciel: [
+    { t: "Fiche prospect créée avec statut à jour (Nouveau / En cours / Visité / Signé / Perdu)", n: "Champ 'Source' : Appel entrant spontané ou Prescripteur" },
+    { t: "Note de synthèse de l'appel saisie (déclencheur + besoins prioritaires)", n: "" },
+    { t: "Relance programmée à J+2, assignée à la coordinatrice", n: "Tâche avec date et heure dans le logiciel" },
+  ]
+};
+
+const state = { accueil: Array(5).fill(0), coord: Array(4).fill(0), logiciel: Array(3).fill(0) };
+
+function renderCL() {
+  ['accueil','coord','logiciel'].forEach(cat => {
+    document.getElementById('cl-'+cat).innerHTML = clItems[cat].map((item, i) => `
+      <div class="checklist-item" onclick="toggleCL('${cat}',${i})">
+        <div class="checkbox ${state[cat][i]?'checked':''}"></div>
+        <div style="flex:1">
+          <div class="checklist-text ${state[cat][i]?'done':''}">${item.t}</div>
+          ${item.n?`<div class="checklist-note">${item.n}</div>`:''}
+        </div>
+      </div>
+    `).join('');
+  });
+  const total = 12, done = Object.values(state).flat().filter(Boolean).length;
+  document.getElementById('prog-label').textContent = `${done} / ${total} étapes complétées`;
+  document.getElementById('prog-fill').style.width = Math.round(done/total*100)+'%';
+}
+
+function toggleCL(cat, i) { state[cat][i] ^= 1; renderCL(); }
+function resetCL() { Object.keys(state).forEach(k => state[k].fill(0)); renderCL(); }
+
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const order = ['flow','accueil','coord','objections','checklist','suivi'];
+  document.querySelectorAll('.nav-item')[order.indexOf(id)].classList.add('active');
+}
+
+function toggleObj(el) { el.classList.toggle('open'); }
+
+renderCL();
+</script>
+</body>
+</html>
